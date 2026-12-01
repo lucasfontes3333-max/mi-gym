@@ -190,6 +190,13 @@ header h1{flex:0 0 auto;white-space:nowrap;font-size:1.15rem;font-weight:800;mar
   color:var(--celeste);background:var(--surface2);border:1px dashed var(--line);border-radius:var(--r1);
   cursor:pointer;touch-action:manipulation}
 .rep[hidden]{display:none}
+/* Borrar lo anotado en un ejercicio: discreto y abajo de todo. No es el botón
+   que vas a usar seguido, pero cuando te equivocás cargando tiene que estar. */
+.limpiar{display:block;width:100%;margin-top:9px;min-height:44px;font:inherit;font-size:.84rem;font-weight:600;
+  color:var(--muted);background:none;border:1px solid var(--line);border-radius:var(--r1);
+  cursor:pointer;touch-action:manipulation}
+.limpiar:active{transform:scale(.96);color:var(--warn);border-color:var(--warn)}
+.limpiar[hidden]{display:none}
 .last{margin-top:9px;font-size:.84rem;color:var(--muted);line-height:1.35}
 .last .up{color:var(--done);font-weight:600}
 .last .hold{color:var(--warn);font-weight:600}
@@ -760,14 +767,21 @@ plancha:{name:"Plancha de abdomen",pre:["2×45 seg",""],hl:["torso"],
    de adelante. Entra en el mes 2, cuando haya que subir volumen. */
 
 const PIERNAS_1=[["jumpsquat","3×4","sin peso"],["goblet","3×8","12 kg"],["rumanobarra","3×8","10 kg por lado"],["zancadas","3×10 por pierna","6 kg c/u"],["gemelos","3×15","10 kg c/u"],["elevaciones","2×12",""]];
-const PECHO=[["banca","3×8","15 kg por lado"],["inclinado","3×8","10 kg c/u"],["cruce","2×12","placa 2"],["laterales","4×12","5 kg c/u"],["frances","3×10","5 kg c/u"],["pushdown","2×10","placa 4"]];
+/* Segundo ejercicio de tríceps. Al recortar de 5 días a 4, los brazos se habían
+   llevado casi todo el recorte: quedaron 3 series directas de bíceps y 5 de
+   tríceps en toda la semana, cuando Lucas había pedido explícitamente que fueran
+   prioridad. Son series rápidas (90 segundos con descanso contra 4 minutos de una
+   sentadilla), así que agregarlas casi no alarga la sesión. */
+const PECHO=[["banca","3×8","15 kg por lado"],["inclinado","3×8","10 kg c/u"],["cruce","2×12","placa 2"],["laterales","4×12","5 kg c/u"],["frances","3×10","5 kg c/u"],["pushdown","2×10","placa 4"],["cuerda","2×12","placa 3"]];
 /* La zancada estática salió: la subida al banco ya cubre el patrón de sentadilla
    sobre una pierna, y con las dos el cuádriceps quedaba en el techo de su rango
    mientras todo el torso arrancaba al 60%. En una rutina de arranque eso está al
    revés. Además deja el jueves en 14 series, que es lo correcto para el día que
    más castiga: todo sobre una pierna. */
 const PIERNAS_2=[["stepup","3×6 por pierna","8 kg c/u"],["sentadillamanc","3×10","12 kg c/u"],["rumano1","3×8 por pierna","10 kg"],["gemelo1","3×15","10 kg"],["plancha","2×45 seg",""]];
-const ESPALDA=[["jalon","3×10","placa 6"],["remo","3×10","placa 9"],["remo1","3×10 por brazo","12 kg"],["facepull","3×15","placa 2"],["laterales","2×12","5 kg c/u"],["martillo","3×10","7 kg c/u"]];
+/* Segundo ejercicio de bíceps, por el mismo motivo que el tríceps del martes:
+   con un solo ejercicio quedaban 3 series directas en toda la semana. */
+const ESPALDA=[["jalon","3×10","placa 6"],["remo","3×10","placa 9"],["remo1","3×10 por brazo","12 kg"],["facepull","3×15","placa 2"],["laterales","2×12","5 kg c/u"],["martillo","3×10","7 kg c/u"],["curlpolea","3×12","placa 3"]];
 const DAYS=[
 /* Nada de cinta en ningún día: Lucas camina 10.000 pasos todos los días y algunos
    más. Eso ya es el cardio de la semana y sumarle cinta solo le come tiempo y
@@ -1162,6 +1176,7 @@ function showDay(id){
       <div class="sethead${hasW?"":" now"}"><span></span>${hasW?`<span>${unitLabel(key)}</span>`:""}<span>${S.timed?"Segundos":"Reps"}</span><span></span></div>
       <div class="setlist">${rows}</div>
       <button type="button" class="rep" hidden></button>
+      <button type="button" class="limpiar" hidden>↺ Borrar lo anotado en este ejercicio</button>
       <div class="last">${lastTxt}<span class="pr" hidden> · Récord</span></div>
       <details class="tech"><summary>Técnica</summary><dl>
       <dt>Posición inicial</dt><dd>${ex.pos}</dd><dt>Movimiento</dt><dd>${ex.mov}</dd>
@@ -1169,9 +1184,28 @@ function showDay(id){
     const boxes=[...el.querySelectorAll(".rp")],wbox=[...el.querySelectorAll(".sw")],oks=[...el.querySelectorAll(".ok")];
     const isDone=()=>boxes.every(b=>b.value.trim()!=="");
     const prEl=el.querySelector(".pr");
+    const limpiarBtn=el.querySelector(".limpiar"),repBtn=el.querySelector(".rep");
+    const hayAlgo=()=>boxes.some(b=>b.value.trim()!=="");
     const paint=()=>{const dn=isDone();el.className="ex"+(dn?" isdone":"")+(swapped?" swapped":"");doneFlags[i]=dn;
       boxes.forEach((b,j)=>oks[j].classList.toggle("on",b.value.trim()!==""));
+      /* Los dos botones de abajo son excluyentes y dependen de si ya anotaste:
+         "repetir la última vez" solo sirve con el ejercicio vacío, y "borrar lo
+         anotado" solo sirve si hay algo que borrar. */
+      const algo=hayAlgo();
+      limpiarBtn.hidden=!algo;
+      repBtn.hidden=!prev||algo;
       const cur=doc.ex[key];const pr=hasW&&cur&&filled(cur.r)&&isPR(key,CUR_DATE,cur);prEl.hidden=!pr;PRS[i]=pr?ex.name:null;upd()};
+    /* Para cuando te equivocaste cargando: deja el ejercicio como estaba antes de
+       tocarlo, con el peso sugerido de vuelta y las repeticiones vacías. Borra solo
+       ESTE ejercicio de ESTE día; el resto del entrenamiento no se toca. */
+    limpiarBtn.addEventListener("click",()=>{
+      if(!confirm(`¿Borrar lo que anotaste hoy en ${ex.name}? El resto del día queda como está.`))return;
+      boxes.forEach(b=>b.value="");
+      wbox.forEach(b=>b.value=clean(base));
+      delete doc.ex[key];
+      saveDoc(docId,doc);
+      paint();
+    });
     const save=()=>{
       const r=boxes.map(b=>b.value.trim()),w=wbox.map(b=>b.value.trim());
       if(filled(r)||(entry.r&&filled(entry.r))){
@@ -1211,14 +1245,12 @@ function showDay(id){
     /* Un toque y queda cargado el ejercicio entero igual que la última
        vez. La mayoría de los días repetís sin cambios, y en esos días
        esto reemplaza ocho toques por uno. */
-    const repBtn=el.querySelector(".rep");
-    if(prev&&!filled(entry.r)){
-      repBtn.hidden=false;
+    if(prev){
       repBtn.textContent="⟳ Repetir lo de la última vez";
       repBtn.addEventListener("click",()=>{
         boxes.forEach((b,j)=>{const r=(prev.e.r||[])[j];if(r!=null&&r!=="")b.value=String(r)});
         if(hasW)wbox.forEach((b,j)=>{const w=clean(setW(prev.e,j));if(w)b.value=w});
-        repBtn.hidden=true;save();startRest(REST(key),ex.name);
+        save();startRest(REST(key),ex.name);
       });
     }
     if(hayCambio){
@@ -1459,7 +1491,7 @@ ${groups.map(([t,l])=>`<h2>${t}</h2>${l.map(exHTML).join("")}`).join("")}
    cambio todavía no bajó.
    ATENCIÓN: este número y el VERSION de sw.js van juntos. Si tocás
    index.html hay que subir los dos. */
-const APP_VER="14", APP_FECHA="30 nov 2026";
+const APP_VER="15", APP_FECHA="30 nov 2026";
 /* Un punto verde arriba del día = ese día ya lo entrenaste esta semana.
    Contesta "¿el martes ya lo hice?" sin entrar a mirar. */
 function marcarDiasHechos(){
