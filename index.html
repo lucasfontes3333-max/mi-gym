@@ -253,6 +253,16 @@ th{font-weight:700;color:var(--muted)}
 .borrar summary{cursor:pointer;font-size:.86rem;font-weight:700;color:var(--warn);min-height:40px;display:flex;align-items:center}
 .borrar p{margin:6px 0 10px}
 .btn.peligro{background:none;color:var(--warn);border-color:var(--warn)}
+/* El aviso de versión nueva va fijo arriba de todo y en celeste: es lo único
+   que tiene que ver antes que el entrenamiento del día. */
+#nueva{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:30;
+  display:flex;align-items:center;gap:10px;justify-content:space-between;
+  background:var(--celeste);color:#06131F;border-radius:var(--r2);padding:10px 12px;
+  font-size:.9rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:560px;margin:0 auto}
+#nueva[hidden]{display:none}
+#nueva button{flex:0 0 auto;font:inherit;font-weight:800;font-size:.9rem;min-height:40px;padding:0 14px;
+  border:0;border-radius:var(--r1);background:#06131F;color:var(--celeste);cursor:pointer}
+#nueva button:disabled{opacity:.6}
 .ver{margin:22px 0 0;text-align:center;font-size:.74rem;color:var(--muted);opacity:.8}
 
 /* ---------- barra de días, abajo ---------- */
@@ -352,6 +362,13 @@ nav button.hecho::after{animation:pop .4s ease}
   <nav role="tablist" id="tabs"></nav>
   <main id="day"></main>
   <p class="ver" id="ver"></p>
+  <!-- Aviso de versión nueva. Aparece solo cuando el celular se quedó con una
+       versión vieja, que es el problema que Lucas tuvo el 30/11: tocás el ícono,
+       iOS reanuda la app suspendida y no vuelve a pedir nada a internet. -->
+  <div id="nueva" hidden role="status">
+    <span>Hay una versión nueva de la app.</span>
+    <button type="button" id="nuevabtn">Actualizar</button>
+  </div>
   <div id="rest" hidden role="timer" aria-live="polite"><div class="rinfo"><span>Descanso</span><small id="rname"></small></div><b id="rt">1:30</b><button type="button" data-d="-15" aria-label="Restar 15 segundos">−15</button><button type="button" data-d="15" aria-label="Sumar 15 segundos">+15</button><button type="button" data-x aria-label="Cerrar descanso">✕</button><i id="rbar"></i></div>
 
 </div>
@@ -1134,7 +1151,13 @@ function showDay(id){
     const sets=le?le[1]:origSets,sug=le?le[2]:origSug;
     const ex=EX[key],S=parseSets(sets),entry=doc.ex[key]||{};
     const prev=lastBefore(key,CUR_DATE);
-    const hasW=sug!=="";
+    /* "sin peso" NO es un peso: es la forma de decir que el ejercicio va con tu
+       propio cuerpo. Antes caía en el mismo caso que "12 kg" y la tarjeta te
+       dibujaba un campo de peso con el texto "sin peso" adentro, que además no
+       entraba y se veía cortado como "sin pes". Pasa en la sentadilla con salto,
+       que es el primer ejercicio del lunes. */
+    const sinPeso=/^sin peso$/i.test(String(sug||"").trim());
+    const hasW=sug!==""&&!sinPeso;
     /* Nada se repite dos veces en el mismo día. Un lugar de la rutina queda tomado
        tanto por su ejercicio original como por el que lo esté reemplazando hoy:
        si ofreciera cualquiera de los dos, el ejercicio aparecería dos veces y las
@@ -1153,7 +1176,7 @@ function showDay(id){
       lastTxt=`Última vez (${fmt(prev.date)}): ${esc(setsTxt(prev.e))}${a?`<br><span class="${a.c}">${a.t}</span>`:""}`;
     /* "arrancá con sin peso" no se puede leer: los ejercicios de peso corporal
        llevan su propia frase. */
-    }else lastTxt=hasW?(/^sin peso$/i.test(String(sug||"").trim())?"Primera vez: es con tu propio peso, anotá solo las repeticiones.":`Primera vez: arrancá con ${esc(sug)}.`):"";
+    }else lastTxt=sinPeso?"Primera vez: es con tu propio peso, anotá solo las repeticiones.":(hasW?`Primera vez: arrancá con ${esc(sug)}.`:"");
     /* Cuánto suma o resta cada toque de + y −. El salto depende de con
        qué estés cargando: en barra el disco más chico que hay cambia
        1,25 kg de cada lado, en polea no existe media placa, y en
@@ -1491,7 +1514,49 @@ ${groups.map(([t,l])=>`<h2>${t}</h2>${l.map(exHTML).join("")}`).join("")}
    cambio todavía no bajó.
    ATENCIÓN: este número y el VERSION de sw.js van juntos. Si tocás
    index.html hay que subir los dos. */
-const APP_VER="15", APP_FECHA="30 nov 2026";
+const APP_VER="16", APP_FECHA="30 nov 2026";
+
+/* ---------- aviso de versión nueva ----------
+   El 30/11 Lucas abrió la app en el celular y seguía viendo la versión vieja.
+   El servidor estaba bien; el problema es cómo funciona una app agregada a la
+   pantalla de inicio en iOS, por dos motivos que se suman:
+
+   1. Si la app quedó suspendida en segundo plano, tocar el ícono NO la vuelve a
+      abrir: iOS la reanuda tal cual estaba y nunca le pide nada a internet.
+   2. Aunque se abra de nuevo, el service worker le da a la red 2,5 segundos y
+      si no contesta usa la copia guardada. Con señal lenta eso pasa siempre, y
+      te quedás con la versión vieja sin enterarte.
+
+   La solución es preguntar aparte, sin apuro y sin depender de esos 2,5 segundos:
+   se baja version.json (unos pocos bytes) al abrir y cada vez que volvés a la app,
+   y si el número no coincide con el de esta copia, aparece el aviso. */
+async function buscarVersion(){
+  if(!navigator.onLine)return;
+  try{
+    const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)return;
+    const j=await r.json();
+    document.getElementById("nueva").hidden=String(j.v)===APP_VER;
+  }catch(e){/* sin señal o GitHub caído: no molesto con avisos */}
+}
+async function actualizarApp(btn){
+  btn.disabled=true;btn.textContent="Actualizando…";
+  try{
+    const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    if(reg){
+      /* update() instala el service worker nuevo, y ese al instalarse se baja el
+         index.html fresco con cache:"reload". Así, aunque después la red tarde más
+         de 2,5 segundos, la copia guardada ya es la nueva. */
+      await reg.update();
+      await new Promise(res=>{
+        if(!reg.installing&&!reg.waiting)return res();
+        const t=setTimeout(res,5000);
+        navigator.serviceWorker.addEventListener("controllerchange",()=>{clearTimeout(t);res()},{once:true});
+      });
+    }
+  }catch(e){}
+  location.reload();
+}
 /* Un punto verde arriba del día = ese día ya lo entrenaste esta semana.
    Contesta "¿el martes ya lo hice?" sin entrar a mirar. */
 function marcarDiasHechos(){
@@ -1511,6 +1576,12 @@ DAYS.forEach(d=>{const b=document.createElement("button");b.type="button";b.setA
 const wd=new Date().getDay();
 function safe(fn){try{fn()}catch(e){dayEl.innerHTML=`<section class="panel"><h3>No se pudo mostrar esta pantalla</h3><p class="muted">Tocá otro día arriba o recargá la página. Si sigue pasando, contale a Claude este error: ${esc(e&&e.message||e)}</p></section>`}}
 document.getElementById("ver").textContent=`Versión ${APP_VER} · ${APP_FECHA}`;
+document.getElementById("nuevabtn").addEventListener("click",e=>actualizarApp(e.currentTarget));
+buscarVersion();
+/* Cada vez que volvés a la app después de dejarla en segundo plano. Es el caso
+   más común en el celular: no la cerrás nunca, solo la dejás y volvés. */
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)buscarVersion()});
+addEventListener("online",buscarVersion);
 /* Antes esto era DAYS[wd-1], que daba por sentado que la rutina tenía un día
    por cada día hábil. Con cuatro días el miércoles caía en el jueves y el
    viernes se iba del array y rompía la pantalla entera. Ahora cada día declara

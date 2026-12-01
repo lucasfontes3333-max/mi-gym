@@ -1,7 +1,7 @@
 /* Service worker de Mi gym.
    Objetivo: que la app abra en el gimnasio sin señal, siempre.
    Subí el número de VERSION cada vez que cambies index.html. */
-const VERSION = "mi-gym-v15";
+const VERSION = "mi-gym-v16";
 
 const SHELL = [
   ".",
@@ -61,6 +61,11 @@ function withTimeout(promise, ms) {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+
+  /* version.json es el que avisa si hay versión nueva, así que NUNCA puede salir
+     de la caché: si lo guardara, el aviso quedaría congelado en la versión vieja
+     para siempre y sería inútil. Va siempre a la red y no se guarda. */
+  if (new URL(req.url).pathname.endsWith("/version.json")) return;
 
   // Al abrir la app: intento traer la versión nueva, pero nunca me quedo esperando.
   if (req.mode === "navigate") {
