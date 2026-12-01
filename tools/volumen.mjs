@@ -16,7 +16,7 @@ const lista = (n) => {
   return JSON.parse(html.slice(i + `const ${n}=`.length, j + 1).replace(/×/g, "x"));
 };
 
-const DIAS = { PIERNAS_1: "Lun", PECHO: "Mar", ESPALDA: "Mié", PIERNAS_2: "Jue", HOMBROS: "Vie" };
+const DIAS = { PIERNAS_1: "Lun", PECHO: "Mar", PIERNAS_2: "Jue", ESPALDA: "Vie" };
 
 /* Qué músculo trabaja cada ejercicio. Lo de 0,5 es carga indirecta real:
    el press carga tríceps aunque no sea un ejercicio de tríceps. */
@@ -56,6 +56,7 @@ const M = {
   stepup: { cuadriceps: 1, gluteo: 0.5, aductores: 0.5 },
   jumpsquat: { cuadriceps: 1 },
   rumano: { "isquio cadera": 1, gluteo: 0.5 },
+  rumano1: { "isquio cadera": 1, gluteo: 0.5 },
   rumanobarra: { "isquio cadera": 1, gluteo: 0.5, aductores: 0.5 },
   gemelos: { gemelos: 1 },
   gemelo1: { gemelos: 1 },
@@ -65,24 +66,28 @@ const M = {
   crunchpolea: { core: 1 },
 };
 
-/* Objetivos para Lucas, noviembre 2026. Dos cosas los mueven respecto de los
-   rangos genéricos, y las dos salieron de cosas que dijo él:
-
-   BRAZOS ARRIBA. Se define como flaco de brazos y los quiere como prioridad. Ojo
-   con el conteo fraccional: decía que el bíceps estaba en 11,5 y "cubierto",
-   pero eso contaba media serie por cada jalón y cada remo — las series DIRECTAS
-   de brazo eran 5. Lo que hace crecer el brazo es el trabajo directo, así que el
-   rango subió para dejar lugar a 9 directas de cada uno.
-
-   PIERNAS EN EL PISO DE LA ZONA DE CRECIMIENTO. Tienen dos días desde que se
-   terminó el fútbol, pero él pidió bajar el volumen total ("es mucho para
-   empezar de 0"), y entre pierna y torso prioriza torso. Nada queda por debajo
-   de mantenimiento.
-
-   El plan arranca a propósito en el piso de casi todos los rangos: hay margen
-   para sumar una serie por músculo cada 3 o 4 semanas. Si algo cae POR DEBAJO
-   del piso, el script avisa y hay que sacarle series a otro lado, no bajarle el
-   objetivo. */
+/* DOS columnas de objetivo, no una, porque la rutina está en fase de arranque.
+   Lucas volvió el 30/11/2026 después de un mes entero parado, así que el plan
+   empieza deliberadamente por debajo de lo óptimo: si arranca al techo no le
+   queda margen para crecer, y la idea es sumar una serie por grupo cada 3 o 4
+   semanas hasta llegar al DESTINO alrededor del mes 3.
+   Si un grupo cae por debajo del ARRANQUE, ahí sí hay un problema: significa que
+   quedó por debajo de mantenimiento y hay que sacarle series a otro lado.
+   Los brazos tienen el destino alto porque son prioridad suya (se define como
+   flaco de brazos) y porque el conteo fraccional engaña: les suma media serie por
+   cada press y cada jalón, así que el número parece cubierto aunque el trabajo
+   DIRECTO —que es el que se ve— sea poco.
+   "isquio rodilla" tiene piso 0 y es la excepción: el nórdico y el Copenhagen los
+   rechazó, el gimnasio no tiene máquina de femoral, la mancuerna entre los pies
+   resultó impracticable y los deslizamientos de talón necesitan piso que resbale.
+   El rumano a una pierna carga el isquio estirado, que es el mecanismo que
+   protege, pero no dobla la rodilla. Cuando aparezca fecha de pretemporada hay
+   que resolverlo. */
+const ARRANQUE = {
+  pecho: 7, espalda: 8, "delt lat": 5, "delt post": 5, "delt ant": 3,
+  triceps: 7, biceps: 7, trapecio: 1, cuadriceps: 10, "isquio cadera": 5,
+  "isquio rodilla": 0, gluteo: 6, gemelos: 5, aductores: 4, core: 3,
+};
 const OBJ = {
   pecho: [12, 16], espalda: [12, 18], "delt lat": [9, 16], "delt post": [8, 12],
   "delt ant": [6, 8], triceps: [12, 18], biceps: [12, 18], trapecio: [1, 6],
@@ -115,9 +120,10 @@ for (const [n, dia] of Object.entries(DIAS)) {
 
 console.log("Series por sesión: " + Object.entries(porDia).map(([d, s]) => `${d} ${s}`).join("   "));
 console.log("(más de 20 por sesión es sesión de dos horas)\n");
-console.log("grupo              tenés  objetivo");
+console.log("grupo              tenés   mínimo   destino mes 3");
 for (const g of Object.keys(OBJ)) {
-  const v = tot[g] || 0, [a, b] = OBJ[g];
-  console.log(g.padEnd(18), String(v).padStart(5), ` ${a}-${b}`.padEnd(8), v < a ? "FALTA" : v > b ? "DE MÁS" : "ok");
+  const v = tot[g] || 0, [a, b] = OBJ[g], min = ARRANQUE[g];
+  const estado = v < min ? "BAJO EL MÍNIMO" : v > b ? "DE MÁS" : v < a ? "creciendo" : "en destino";
+  console.log(g.padEnd(18), String(v).padStart(5), String(min).padStart(8), `  ${a}-${b}`.padEnd(11), estado);
 }
 if (faltan.length) console.log("\nSin mapear (no cuentan): " + faltan.join(", "));

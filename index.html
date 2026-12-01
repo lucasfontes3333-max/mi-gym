@@ -241,6 +241,11 @@ th{font-weight:700;color:var(--muted)}
 .keys li{margin:6px 0}
 /* Qué versión tenés puesta. Sirve para confirmar de un vistazo que un
    cambio recién subido te llegó de verdad al teléfono. */
+/* Borrar no se puede deshacer: va plegado, en rojo y lejos de los otros botones. */
+.borrar{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.borrar summary{cursor:pointer;font-size:.86rem;font-weight:700;color:var(--warn);min-height:40px;display:flex;align-items:center}
+.borrar p{margin:6px 0 10px}
+.btn.peligro{background:none;color:var(--warn);border-color:var(--warn)}
 .ver{margin:22px 0 0;text-align:center;font-size:.74rem;color:var(--muted);opacity:.8}
 
 /* ---------- barra de días, abajo ---------- */
@@ -567,9 +572,9 @@ goblet:{name:"Sentadilla goblet",db:[1],grip:"vertical",hl:["th1"],
   pos:"Pies un poco más anchos que los hombros, puntas levemente hacia afuera. Mancuerna vertical pegada al pecho.",
   mov:"Bajá llevando la cadera atrás y abajo, con las rodillas en la dirección de las puntas de los pies, hasta que los codos casi toquen las rodillas. Subí empujando el piso con todo el pie.",
   err:"Rodillas hacia adentro, levantar los talones o redondear la espalda."},
-rumano:{name:"Peso muerto rumano con mancuernas",pre:["3×10","10 kg c/u"],db:[1],hl:["th1"],pre:["3×10","10 kg c/u"],
+rumano:{name:"Peso muerto rumano con mancuernas",pre:["3×10","10 kg c/u"],db:[1],hl:["th1"],
   ph:[["Cadera atrás, espalda recta (2 s)",2000],["Empujá la cadera adelante (1 s)",1000]],
-  A:{...STAND,e1:[101,75],w1:[102,97]},B:{h:[137,80],n:[127,86],p:[86,98],k1:[96,124],a1:[100,150],e1:[127,108],w1:[127,128]},
+  A:{...STAND,e1:[101,75],w1:[102,97]},B:{h:[120,66],n:[110,76],p:[76,100],k1:[96,124],a1:[100,150],e1:[110,98],w1:[107,122]},
   cue:"Es una bisagra de cadera, no una sentadilla.",
   pos:"De pie, mancuernas delante de los muslos, rodillas apenas flexionadas y fijas.",
   mov:"Llevá la cadera hacia atrás como si cerraras una puerta con la cola, con las mancuernas rozando las piernas, hasta media canilla o hasta sentir el estiramiento detrás del muslo. Volvé empujando la cadera hacia adelante.",
@@ -602,6 +607,20 @@ sentadillamanc:{name:"Sentadilla con mancuernas a los costados",db:[1],hl:["th1"
   pos:"Pies un poco más anchos que los hombros, puntas levemente hacia afuera. Una mancuerna en cada mano, brazos colgando a los costados.",
   mov:"Bajá llevando la cadera atrás y abajo, con las rodillas en la dirección de las puntas de los pies, hasta que los muslos queden paralelos al piso. Subí empujando el piso con todo el pie. Los brazos no hacen nada: solo cuelgan.",
   err:"Inclinarte adelante para compensar el peso, rodillas hacia adentro o levantar los talones."},
+/* Reemplaza a los deslizamientos de talones, que necesitaban un piso que resbale.
+   No dobla la rodilla —ese agujero sigue abierto y está anotado en volumen.mjs—
+   pero carga el isquio en su posición más estirada, que es el mecanismo que de
+   verdad protege del desgarro esprintando. Y de yapa es sobre una pierna, que es
+   como se juega: apoyás, girás y pateás con una sola. */
+rumano1:{name:"Peso muerto rumano a una pierna",db:[1],hl:["th1"],rest:90,
+  ph:[["Bajá llevando la pierna atrás (2 s)",2000],["Volvé apretando la cola (1 s)",1000]],
+  A:{h:[100,40],n:[100,52],p:[100,95],k1:[101,122],a1:[100,150],k2:[94,120],a2:[88,146],e1:[101,75],w1:[102,99]},
+  B:{h:[122,70],n:[112,78],p:[80,100],k1:[96,124],a1:[100,150],k2:[58,110],a2:[32,104],e1:[112,100],w1:[109,126]},
+  cue:"La pierna de atrás y la espalda forman una sola línea, como un balancín.",
+  pos:"Parado sobre una pierna con una mancuerna en la mano del lado contrario. La rodilla de apoyo apenas flexionada. Si te cuesta el equilibrio, apoyá dos dedos en una pared.",
+  mov:"Bajá la mancuerna hacia el piso llevando la pierna libre hacia atrás, manteniendo la cadera cerrada y la espalda derecha, hasta sentir el estiramiento detrás del muslo de apoyo. Volvé apretando la cola. Después cambiás de pierna.",
+  err:"Abrir la cadera de la pierna de atrás (te quedás de costado), redondear la espalda o doblar la rodilla de apoyo como si fuera una sentadilla.",
+  resp:"Tomá aire arriba y soltalo al volver a subir."},
 rumanobarra:{name:"Peso muerto rumano con barra",plate:1,hl:["th1"],pre:["3×10","10 kg por lado"],rest:120,
   ph:[["Cadera atrás, espalda recta (2 s)",2000],["Empujá la cadera adelante (1 s)",1000]],
   /* La cadera tenía que irse MUCHO más atrás. Antes viajaba 14 unidades y el
@@ -697,58 +716,66 @@ plancha:{name:"Plancha de abdomen",pre:["2×45 seg",""],hl:["torso"],
    igual se progresa igual: primero se suman repeticiones de más al número fijo y
    recién cuando salen todas limpias se sube la placa. */
 
-/* ===== Cómo está armada esta rutina (noviembre 2026) =====
+/* ===== Rutina de arranque, 30 de noviembre de 2026 =====
 
-   UN DÍA, UN GRUPO MUSCULAR. Lo pidió Lucas con todas las letras: "me gusta más
-   respetar los grupos musculares". Antes estaba dividida por movimiento (empuje /
-   tirón), que agrupa mejor en el papel —el hombro empuja junto con el pecho, el
-   bíceps tira junto con la espalda, y cada músculo entra dos veces por semana— pero
-   él no la entendía y no se parecía a nada de lo que venía haciendo. Una rutina
-   que no entendés es una rutina que dejás: la adherencia le gana a la optimización.
-   Pecho con tríceps y espalda con bíceps es además la división más común que hay,
-   así que entra al gimnasio sabiendo qué toca.
+   CUATRO DÍAS: lunes, martes, jueves y viernes. Dos bloques de dos días seguidos
+   con descanso en el medio.
 
-   LO QUE CUESTA: cada grupo del torso entra UNA vez por semana en vez de dos, así
-   que solo recibe lo que entra en un día. Se nota sobre todo en el hombro: un día
-   de hombro aguanta hasta cierta cantidad de elevaciones laterales y después no
-   suma más. Por eso "delt lat" tiene el piso en 9 y no en 12. Está asumido.
+   ARRANCA LIVIANA A PROPÓSITO: 68 series por semana contra las 93 de la versión
+   anterior, y ningún día pasa de 17. Lucas venía de un mes entero parado y vuelve
+   de cero. Dos motivos: si arranca al volumen de antes la primera semana no puede
+   caminar y la tercera abandona; y si arranca en el techo no le queda margen para
+   crecer. Medido contra el destino del mes 3, todo empieza entre el 60 y el 80%,
+   sin ningún grupo al 20% mientras otro está al 100%. La idea es sumar una serie
+   por grupo cada 3 o 4 semanas.
 
-   MÁXIMO 4 SERIES POR EJERCICIO. La versión anterior tenía el rumano en 6 series y
-   Lucas lo marcó: "6 series es un montón". Tenía razón, 6 series del mismo
-   ejercicio no es normal — lo había estirado para llegar al número de isquios con
-   un solo ejercicio. Ahora el rumano aparece en los DOS días de pierna (3 el lunes,
-   4 el jueves): mismas 7 series en la semana, pero ningún día haciendo seis
-   seguidas, y de paso los isquios se entrenan dos veces en vez de una.
+   PIERNAS DOS VECES, TORSO DOS VECES. Con cuatro días no alcanza para darle un día
+   propio a cada grupo Y entrenar pierna dos veces. Con el volumen bajo del arranque,
+   repartir en dos días rinde más que amontonar en uno.
 
-   DOS DÍAS DE PIERNA. Hasta octubre de 2026 jugaba al fútbol y la rutina tenía UN
-   día de pierna a propósito: la cancha daba el estímulo. Se terminó el fútbol y ese
-   razonamiento se venció.
+   LOS DÍAS DE PIERNA ESTÁN PENSADOS PARA FÚTBOL, no para gimnasio genérico — lo
+   pidió él al ver la primera versión. Tres cosas los cambian:
+   1. Lo explosivo va PRIMERO, con la pierna fresca. Fuerza y potencia no son lo
+      mismo: en la cancha no sirve empujar fuerte y lento, sirve arrancar, saltar y
+      frenar. La potencia solo se entrena descansado; al final de la sesión estarías
+      entrenando otra cosa. Por eso el lunes abre con sentadilla con salto y el
+      jueves con la subida explosiva al banco.
+   2. El jueves es el día de UNA pierna. No se corre, se gira ni se patea con las
+      dos a la vez, y la sentadilla bilateral no entrena los estabilizadores de
+      cadera que te sostienen al apoyar a toda velocidad.
+   3. Rumano a una pierna el jueves. El desgarro de isquio es la lesión muscular
+      número uno del fútbol y pasa esprintando. Lo ideal sería trabajo de flexión
+      de RODILLA, pero está todo descartado: el nórdico y el Copenhagen los rechazó,
+      el gimnasio no tiene máquina de femoral, la mancuerna entre los pies resultó
+      impracticable y los deslizamientos de talón necesitan un piso que resbale.
+      El rumano a una pierna no dobla la rodilla, pero carga el isquio en su
+      posición más estirada, que es el mecanismo que protege. Queda anotado en
+      tools/volumen.mjs que "isquio rodilla" sigue en cero.
 
-   BRAZO DIRECTO, 9 SERIES DE CADA UNO. Esto salió de un error mío: el conteo
-   fraccional de tools/volumen.mjs le suma media serie al bíceps por cada jalón y
-   cada remo, así que "daba" 11,5 y parecía cubierto, cuando las series DIRECTAS
-   eran 5. Para alguien que se define como flaco de brazos, lo que se ve es el
-   trabajo directo, no el número fraccional.
+   HOMBRO LATERAL LOS DOS DÍAS DE TORSO: es lo que más cambia cómo se ve el cuerpo
+   (da el ancho) y el que mejor responde a la frecuencia. Son series cortas y
+   livianas, no alargan la sesión.
 
-   ZONA MEDIA PARA FÚTBOL, no crunches: Lucas avisó que puede haber pretemporada.
-   Plancha (aguantar el tronco firme en el contacto y el cambio de dirección) y
-   elevaciones de piernas (flexor de cadera para esprintar y patear). Ninguno
-   necesita equipo, así que no dependen de que haya una máquina libre. */
+   SIN PRESS DE HOMBROS por ahora: los dos press de pecho ya cargan bien el deltoides
+   de adelante. Entra en el mes 2, cuando haya que subir volumen. */
 
-const PIERNAS_1=[["goblet","4×8","12 kg"],["zancadas","3×10 por pierna","6 kg c/u"],["rumanobarra","3×8","10 kg por lado"],["gemelos","3×15","10 kg c/u"],["elevaciones","3×12",""],["plancha","2×45 seg",""]];
-const PECHO=[["banca","4×8","15 kg por lado"],["inclinado","3×8","10 kg c/u"],["pressplano","3×10","10 kg c/u"],["cruce","3×12","placa 2"],["frances","3×10","5 kg c/u"],["pushdown","3×10","placa 4"]];
-const ESPALDA=[["jalon","4×10","placa 6"],["remo","4×10","placa 9"],["remo1","4×10 por brazo","12 kg"],["martillo","3×10","7 kg c/u"],["curlinc","3×10","7 kg c/u"]];
-const PIERNAS_2=[["sentadillamanc","4×10","12 kg c/u"],["stepup","3×6 por pierna","8 kg c/u"],["rumanobarra","4×8","10 kg por lado"],["zancadaestatica","3×10 por pierna","6 kg c/u"],["gemelo1","3×15","10 kg"]];
-const HOMBROS=[["hombro","3×10","9 kg c/u"],["laterales","4×12","5 kg c/u"],["latpolea","4×12 por brazo","placa 1"],["facepull","4×15","placa 2"],["cuerda","3×12","placa 3"],["curlpolea","2×12","placa 3"]];
+const PIERNAS_1=[["jumpsquat","3×4","sin peso"],["goblet","3×8","12 kg"],["rumanobarra","3×8","10 kg por lado"],["zancadas","3×10 por pierna","6 kg c/u"],["gemelos","3×15","10 kg c/u"],["elevaciones","2×12",""]];
+const PECHO=[["banca","3×8","15 kg por lado"],["inclinado","3×8","10 kg c/u"],["cruce","2×12","placa 2"],["laterales","4×12","5 kg c/u"],["frances","3×10","5 kg c/u"],["pushdown","2×10","placa 4"]];
+/* La zancada estática salió: la subida al banco ya cubre el patrón de sentadilla
+   sobre una pierna, y con las dos el cuádriceps quedaba en el techo de su rango
+   mientras todo el torso arrancaba al 60%. En una rutina de arranque eso está al
+   revés. Además deja el jueves en 14 series, que es lo correcto para el día que
+   más castiga: todo sobre una pierna. */
+const PIERNAS_2=[["stepup","3×6 por pierna","8 kg c/u"],["sentadillamanc","3×10","12 kg c/u"],["rumano1","3×8 por pierna","10 kg"],["gemelo1","3×15","10 kg"],["plancha","2×45 seg",""]];
+const ESPALDA=[["jalon","3×10","placa 6"],["remo","3×10","placa 9"],["remo1","3×10 por brazo","12 kg"],["facepull","3×15","placa 2"],["laterales","2×12","5 kg c/u"],["martillo","3×10","7 kg c/u"]];
 const DAYS=[
 /* Nada de cinta en ningún día: Lucas camina 10.000 pasos todos los días y algunos
    más. Eso ya es el cardio de la semana y sumarle cinta solo le come tiempo y
    recuperación. Las notas lo dicen para que no quede la duda de si falta algo. */
- {id:"lun",short:"Lun",tag:"Piernas",name:"Lunes",focus:"Piernas y abdomen",note:"Arrancá por la sentadilla, que es lo más pesado del día, con la pierna fresca. El abdomen va al final: si lo hacés primero llegás flojo del tronco a la sentadilla, que es justo donde lo necesitás firme.",list:PIERNAS_1},
- {id:"mar",short:"Mar",tag:"Pecho",name:"Martes",focus:"Pecho y tríceps",note:"El tríceps va con el pecho porque ya viene trabajando en cada press: lo cansás y lo descansás junto con el pecho, en vez de pegarle en dos días distintos sin querer. La banca primera, que es donde más peso movés.",list:PECHO},
- {id:"mie",short:"Mié",tag:"Espalda",name:"Miércoles",focus:"Espalda y bíceps",note:"El bíceps va con la espalda por el mismo motivo que el tríceps va con el pecho: ya tira en cada jalón y cada remo. En los dos llevá el codo atrás y apretá la espalda al final; si tirás solo con el brazo, trabaja el bíceps en vez de la espalda.",list:ESPALDA},
- {id:"jue",short:"Jue",tag:"Piernas",name:"Jueves",focus:"Piernas",note:"Segundo día de pierna, con tres días de descanso desde el lunes. El rumano es lo que te protege los isquios si volvés a esprintar: bajá hasta donde la espalda se mantenga derecha, no más. No se trata de llegar al piso.",list:PIERNAS_2},
- {id:"vie",short:"Vie",tag:"Hombros",name:"Viernes",focus:"Hombros y brazos",note:"Día liviano de cierre: todo con poco peso y muchas repeticiones. Las laterales son el ejercicio principal de hoy aunque no lo parezca, porque el hombro de al costado es lo único que no trabaja en ningún otro día.",list:HOMBROS}
+ {id:"lun",dow:1,short:"Lun",tag:"Piernas",name:"Lunes",focus:"Piernas: fuerza y potencia",note:"La sentadilla con salto va primera y con la pierna descansada: es la que te sirve en la cancha. Poco peso, rápido, y descansá bien entre series. Si llegás cansado del salto al resto del día, hiciste de más.",list:PIERNAS_1},
+ {id:"mar",dow:2,short:"Mar",tag:"Pecho",name:"Martes",focus:"Pecho, hombro y tríceps",note:"El tríceps va con el pecho porque ya viene trabajando en cada press: lo cansás y lo descansás con su grupo. Las laterales son livianas a propósito: el hombro de al costado es lo que más te cambia cómo se ve el cuerpo.",list:PECHO},
+ {id:"jue",dow:4,short:"Jue",tag:"Piernas",name:"Jueves",focus:"Piernas: una pierna y parte de atrás",note:"Día de una sola pierna, que es como se juega: apoyás, girás y pateás con una. El rumano a una pierna es lo que te protege los isquios esprintando. Si te cuesta el equilibrio, apoyá dos dedos en la pared y listo.",list:PIERNAS_2},
+ {id:"vie",dow:5,short:"Vie",tag:"Espalda",name:"Viernes",focus:"Espalda, hombro y bíceps",note:"El bíceps va con la espalda porque ya tira en cada jalón y cada remo. En el jalón y el remo llevá el codo atrás y apretá la espalda al final: si tirás solo con el brazo, trabaja el bíceps en vez de la espalda.",list:ESPALDA}
 ];
 
 /* Alternativas: si la máquina está ocupada, con qué lo reemplazás.
@@ -801,7 +828,8 @@ const ALT={
   /* Los tres que entraron a la rutina en noviembre necesitaban su propia lista:
      sin esto el botón "Cambiar" no aparecía y te quedabas sin salida si la
      mancuerna o la barra estaban ocupadas. */
-  rumano:[["rumanobarra","Con barra, más peso total"]],
+  rumano:[["rumanobarra","Con barra, más peso total"],["rumano1","Sobre una pierna, suma equilibrio"]],
+  rumano1:[["rumano","Con las dos piernas, más estable"],["rumanobarra","Con barra, las dos piernas"]],
   sentadillamanc:[["goblet","Una sola mancuerna, contra el pecho"],["zancadaestatica","Una pierna por vez"]],
   zancadaestatica:[["zancadas","Caminando, más recorrido"],["stepup","Subiendo al banco"]],
   jumpsquat:[["sentadillamanc","Sin salto, con peso"]],
@@ -881,12 +909,16 @@ function state(ex,now){
   return[0,1]}
 /* ---------- guardado: todo en el teléfono, sin internet de por medio ---------- */
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let MEM={};try{MEM=JSON.parse(LS.get("registro-v1")||"{}")||{}}catch(e){MEM={}}
+/* Clave registro-v2 desde el 30/11/2026. Lucas pidió empezar de cero con la
+   rutina nueva, así que la app abre vacía sin que él tenga que hacer nada. Lo
+   viejo sigue en registro-v1 por si algún día lo quiere: no lo piso ni lo borro,
+   simplemente dejo de leerlo. Para borrarlo de verdad está el botón de abajo. */
+let MEM={};try{MEM=JSON.parse(LS.get("registro-v2")||"{}")||{}}catch(e){MEM={}}
 const syncEl=document.getElementById("sync");
 const clone=o=>JSON.parse(JSON.stringify(o));
 let SAVE_OK=true;
 function persistLocal(){
-  try{localStorage.setItem("registro-v1",JSON.stringify(MEM));SAVE_OK=true}
+  try{localStorage.setItem("registro-v2",JSON.stringify(MEM));SAVE_OK=true}
   catch(e){SAVE_OK=false}
 }
 /* cuántos días hace que no bajás un respaldo */
@@ -913,22 +945,10 @@ function saveDoc(id,obj){
 }
 updSync();
 
-/* ---------- carga de entrenamientos pasados (una sola vez) ---------- */
-const SEEDS=[{id:"w_2026-10-08_jue",flag:"seed_2026-10-08",doc:{date:"2026-10-08",day:"jue",ex:{
-  hombro:{w:"9",ws:["9","9","9","9"],r:["8","8","8",""]},
-  aperturas:{w:"9",ws:["9","9","9","9"],r:["8","8","8",""]},
-  inclinado:{w:"9",ws:["9","9","9","9"],r:["8","8","8",""]},
-  laterales:{w:"6",ws:["6","6","6"],r:["10","10","10"]},
-  pushdown:{w:"placa 4",ws:["placa 4","placa 4","placa 4","placa 4"],r:["10","10","10",""]},
-  overhead:{w:"placa 2",ws:["placa 2","placa 2","placa 2","placa 2"],r:["10","10","10",""]}}}}];
-function applySeeds(){
-  for(const sd of SEEDS){
-    if(MEM[sd.flag])continue;
-    const d=MEM[sd.id]?clone(MEM[sd.id]):{date:sd.doc.date,day:sd.doc.day,ex:{}};if(!d.ex)d.ex={};
-    for(const k in sd.doc.ex)if(!d.ex[k]||!filled(d.ex[k].r))d.ex[k]=sd.doc.ex[k];
-    saveDoc(sd.id,d);saveDoc(sd.flag,{at:sd.doc.date});
-  }
-}
+/* Acá estaba SEEDS: un entrenamiento de ejemplo del 8/10/2026 que se cargaba
+   solo la primera vez. Lucas arranca de cero con la rutina nueva, así que no
+   tiene sentido que la app le invente un entrenamiento que no hizo. Afuera. */
+
 /* ---------- utilidades ---------- */
 const pad2=n=>String(n).padStart(2,"0");
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())};
@@ -961,7 +981,7 @@ function lastBefore(key,date){const h=history(key).filter(x=>x.date<date);return
 function lastWeight(key){const h=history(key);for(let i=h.length-1;i>=0;i--){const e=h[i].e;let best=null,bv=-1;(e.r||[]).forEach((r,j)=>{const w=setW(e,j);if(r!==""&&r!=null&&w){const v=num(w);if(v!==null&&v>bv){bv=v;best=w}}});if(best)return best}return null}
 const UNIT={banca:"lado",rumanobarra:"lado",pushdown:"placa",overhead:"placa",jalon:"placa",remo:"placa",pullover:"placa",facepull:"placa",cruce:"placa",latpolea:"placa",cuerda:"placa",jalon1:"placa",cruceinv:"placa",curlpolea:"placa",martillocuerda:"placa",crunchpolea:"placa"};
 /* Ejercicios de UNA sola mancuerna: el campo dice "Kg" y no "Kg c/u". */
-const SINGLE=["goblet","remo1","concentrado","predicador","gemelo1"];
+const SINGLE=["goblet","remo1","concentrado","predicador","gemelo1","rumano1"];
 /* Los compuestos pesados descansan 2 minutos; el resto, 75 segundos. El rumano
    con barra y la sentadilla con mancuernas entraron a la lista al pasar a ser
    los ejercicios principales de los dos días de pierna. */
@@ -1298,7 +1318,13 @@ function showProgress(){
     <p class="muted" style="margin:0 0 8px">Tu registro vive en este teléfono. Bajá un respaldo cada tanto y guardalo en Archivos o iCloud: con ese archivo recuperás todo en otro celular.${(()=>{const d=daysSinceBackup();return d===null?"":` Último: hace ${d===0?"menos de un día":d+" día"+(d>1?"s":"")}.`})()}</p>
     <div class="dl"><button class="btn" id="bkexp" type="button">Bajar respaldo</button><button class="btn ghost" id="bkimp" type="button">Restaurar respaldo</button></div>
     <input type="file" id="bkfile" accept=".json,application/json" hidden>
-    <div class="msg" id="bkmsg"></div></section>
+    <div class="msg" id="bkmsg"></div>
+    <!-- Borrar es lo único de la app que no se puede deshacer, así que va
+         separado del resto, en rojo, al final del panel y con dos confirmaciones. -->
+    <details class="borrar"><summary>Empezar de cero</summary>
+      <p class="muted">Borra todos tus entrenamientos y mediciones de este teléfono. No se puede deshacer. Bajá un respaldo antes si hay algo que quieras guardar.</p>
+      <button class="btn peligro" id="bkdel" type="button">Borrar todo mi registro</button>
+    </details></section>
   <section class="panel"><h3>Descargas</h3>
     <div class="dl"><button class="btn ghost" id="dlr" type="button">Descargar rutina</button><button class="btn ghost" id="dlc" type="button">Descargar registro para Excel</button></div>
     <p class="muted" style="margin:8px 0 0">La rutina sale como página con los dibujos y la técnica, lista para imprimir o guardar como PDF. El registro sale en CSV, separado por punto y coma para que Excel en español lo abra bien.</p>
@@ -1334,6 +1360,16 @@ function showProgress(){
       LS.set("ultimo-backup",todayStr());updSync();
     });
     dayEl.querySelector("#bkimp").addEventListener("click",()=>{m.textContent="";file.click()});
+    /* Dos confirmaciones y no una: la primera se puede tocar sin leer, la segunda
+       dice cuántos entrenamientos se van a perder, que es el dato que hace parar. */
+    dayEl.querySelector("#bkdel").addEventListener("click",()=>{
+      const n=workouts().length;
+      if(!confirm(n?`Vas a borrar ${n} entrenamiento${n===1?"":"s"} y todas tus mediciones. No se puede deshacer.`:"Vas a borrar todas tus mediciones. No se puede deshacer."))return;
+      if(!confirm("¿Seguro? Si no bajaste un respaldo, esto no se recupera."))return;
+      MEM={};persistLocal();LS.set("ultimo-backup","");updSync();
+      showProgress();
+      const m2=dayEl.querySelector("#bkmsg");if(m2)m2.textContent="Listo, quedó todo en cero.";
+    });
     file.addEventListener("change",async()=>{
       const f=file.files&&file.files[0];file.value="";
       if(!f)return;
@@ -1423,7 +1459,7 @@ ${groups.map(([t,l])=>`<h2>${t}</h2>${l.map(exHTML).join("")}`).join("")}
    cambio todavía no bajó.
    ATENCIÓN: este número y el VERSION de sw.js van juntos. Si tocás
    index.html hay que subir los dos. */
-const APP_VER="13", APP_FECHA="2 nov 2026";
+const APP_VER="14", APP_FECHA="30 nov 2026";
 /* Un punto verde arriba del día = ese día ya lo entrenaste esta semana.
    Contesta "¿el martes ya lo hice?" sin entrar a mirar. */
 function marcarDiasHechos(){
@@ -1442,9 +1478,13 @@ DAYS.forEach(d=>{const b=document.createElement("button");b.type="button";b.setA
 {const b=document.createElement("button");b.type="button";b.className="prog";b.setAttribute("role","tab");b.dataset.id="prog";b.innerHTML=`Prog.<small>Registro</small>`;b.setAttribute("aria-label","Progreso y registro");b.addEventListener("click",()=>{safe(showProgress);window.scrollTo({top:0})});tabs.appendChild(b)}
 const wd=new Date().getDay();
 function safe(fn){try{fn()}catch(e){dayEl.innerHTML=`<section class="panel"><h3>No se pudo mostrar esta pantalla</h3><p class="muted">Tocá otro día arriba o recargá la página. Si sigue pasando, contale a Claude este error: ${esc(e&&e.message||e)}</p></section>`}}
-applySeeds();
 document.getElementById("ver").textContent=`Versión ${APP_VER} · ${APP_FECHA}`;
-safe(()=>{if(wd>=1&&wd<=5)showDay(DAYS[wd-1].id);else showProgress()});
+/* Antes esto era DAYS[wd-1], que daba por sentado que la rutina tenía un día
+   por cada día hábil. Con cuatro días el miércoles caía en el jueves y el
+   viernes se iba del array y rompía la pantalla entera. Ahora cada día declara
+   a qué día de la semana corresponde, y si hoy no hay entrenamiento se abre
+   Progreso, que es lo correcto. */
+{const hoy=DAYS.find(d=>d.dow===wd);safe(()=>hoy?showDay(hoy.id):showProgress());}
 safe(marcarDiasHechos);
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 if(!reduce){let lastT=0;(function tick(now){
