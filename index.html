@@ -1062,8 +1062,19 @@ updSync();
    tiene sentido que la app le invente un entrenamiento que no hizo. Afuera. */
 
 /* ---------- utilidades ---------- */
-const pad2=n=>String(n).padStart(2,"0");
-const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())};
+/* pad2 y todayStr van como "function" y no como const, y es a propósito.
+   updSync() se ejecuta al arrancar la app, muchas líneas ANTES de este punto, y
+   llama a daysSinceBackup(), que llama a todayStr(). Declarados con const, en ese
+   momento todavía no existen y el arranque muere con "Cannot access 'todayStr'
+   before initialization": la app queda cargando para siempre.
+   Lo peor del bug era que casi no se veía. daysSinceBackup() arranca con
+   "si no hay respaldo previo, devolvé null", así que sale antes de tocar
+   todayStr. Solo revienta DESPUÉS de bajar el primer respaldo. A Lucas le
+   funcionó bien hasta que bajó el suyo el 10/12/2026 y desde ahí no abrió más.
+   Declaradas como function suben al principio del bloque y el problema no existe.
+   Si alguna vez hay que volver a const, hay que moverlas arriba de updSync(). */
+function pad2(n){return String(n).padStart(2,"0")}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
 const fmt=ds=>{const p=ds.split("-");return p[2]+"/"+p[1]};
 const num=v=>{const m=String(v??"").replace(",",".").match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):null};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1664,7 +1675,7 @@ ${groups.map(([t,l])=>`<h2>${t}</h2>${l.map(exHTML).join("")}`).join("")}
    cambio todavía no bajó.
    ATENCIÓN: este número y el VERSION de sw.js van juntos. Si tocás
    index.html hay que subir los dos. */
-const APP_VER="22", APP_FECHA="11 dic 2026";
+const APP_VER="23", APP_FECHA="11 dic 2026";
 
 /* ---------- aviso de versión nueva ----------
    El 30/11 Lucas abrió la app en el celular y seguía viendo la versión vieja.
