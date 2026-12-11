@@ -200,6 +200,7 @@ header h1{flex:0 0 auto;white-space:nowrap;font-size:1.15rem;font-weight:800;mar
 .last{margin-top:9px;font-size:.84rem;color:var(--muted);line-height:1.35}
 .last .up{color:var(--done);font-weight:600}
 .last .hold{color:var(--warn);font-weight:600}
+.last .down{color:var(--celeste);font-weight:600}
 .pr{color:var(--plate);font-weight:700}
 details.tech{margin-top:11px;border-top:1px solid var(--line);padding-top:9px}
 details.tech summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--muted);min-height:36px;display:flex;align-items:center}
@@ -242,6 +243,7 @@ th{font-weight:700;color:var(--muted)}
 .tips li{margin:7px 0;font-size:.92rem}
 .tips li.up{color:var(--done);font-weight:600}
 .tips li.hold{color:var(--warn);font-weight:500}
+.tips li.down{color:var(--celeste);font-weight:600}
 .keys{margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
 .keys h2{font-size:1.4rem;margin:0 0 8px}
 .keys ul{margin:0;padding-left:1.1em}
@@ -789,7 +791,7 @@ const PIERNAS_1=[["jumpsquat","3×4","sin peso"],["goblet","3×8","12 kg"],["rum
    tríceps en toda la semana, cuando Lucas había pedido explícitamente que fueran
    prioridad. Son series rápidas (90 segundos con descanso contra 4 minutos de una
    sentadilla), así que agregarlas casi no alarga la sesión. */
-const PECHO=[["banca","3×8","15 kg por lado"],["inclinado","3×8","10 kg c/u"],["cruce","2×12","placa 2"],["laterales","4×12","5 kg c/u"],["frances","3×10","5 kg c/u"],["pushdown","2×10","placa 4"],["cuerda","2×12","placa 3"]];
+const PECHO=[["banca","3×8","12,5 kg por lado"],["inclinado","3×8","10 kg c/u"],["aperturas","3×12","9 kg c/u"],["laterales","4×12","5 kg c/u"],["frances","3×10","5 kg c/u"],["pushdown","2×10","placa 4"],["cuerda","2×12","placa 3"]];
 /* La zancada estática salió: la subida al banco ya cubre el patrón de sentadilla
    sobre una pierna, y con las dos el cuádriceps quedaba en el techo de su rango
    mientras todo el torso arrancaba al 60%. En una rutina de arranque eso está al
@@ -1023,7 +1025,18 @@ function advice(key,e,S,hasW){
   if(S.timed||!hasW)return null;
   const r=(e.r||[]).slice(0,S.n).filter(x=>x!==""&&x!=null).map(num);
   if(r.length>=Math.min(3,S.n)&&r.every(v=>v!==null&&v>=S.target))return{c:"up",t:`Hoy subí ${UNIT[key]==="lado"?"1,25 kg por lado":UNIT[key]==="placa"?"una placa":"a la mancuerna siguiente"}.`};
-  if(r.some(v=>v!==null&&v<S.target-2))return{c:"hold",t:"Mantené el peso hasta completar las repeticiones."};
+  /* Quedarte MUY corto (más de 2 repeticiones por debajo del objetivo en alguna
+     serie) DOS sesiones seguidas no es falta de ganas: el peso está alto. Antes la
+     app decía "mantené el peso" para siempre y te dejaba atascado fallando.
+     Le pasó a Lucas con la banca: 15 kg por lado dio 8-8-5 el 1/12 y 8-7-4 el 8/12,
+     y las dos veces la app le dijo que mantuviera. */
+  const corto=x=>(x.r||[]).slice(0,S.n).map(num).some(v=>v!==null&&v<S.target-2);
+  if(corto(e)){
+    const h=history(key),i=h.findIndex(x=>x.e===e);
+    if(i>0&&corto(h[i-1].e))
+      return{c:"down",t:`Dos veces seguidas te quedaste corto: bajá ${UNIT[key]==="lado"?"1,25 kg por lado":UNIT[key]==="placa"?"una placa":"a la mancuerna anterior"} y completá las repeticiones.`};
+    return{c:"hold",t:"Mantené el peso hasta completar las repeticiones."};
+  }
   return{c:"hold",t:"Mantené el peso y buscá 1 repetición más por serie."};
 }
 function isPR(key,date,e){const t=topW(e);if(t===null)return false;const prev=history(key).filter(x=>x.date<date).map(x=>topW(x.e)).filter(v=>v!==null);return prev.length>0&&t>Math.max(...prev)}
@@ -1514,7 +1527,7 @@ ${groups.map(([t,l])=>`<h2>${t}</h2>${l.map(exHTML).join("")}`).join("")}
    cambio todavía no bajó.
    ATENCIÓN: este número y el VERSION de sw.js van juntos. Si tocás
    index.html hay que subir los dos. */
-const APP_VER="16", APP_FECHA="30 nov 2026";
+const APP_VER="17", APP_FECHA="10 dic 2026";
 
 /* ---------- aviso de versión nueva ----------
    El 30/11 Lucas abrió la app en el celular y seguía viendo la versión vieja.
