@@ -805,7 +805,22 @@ plancha:{name:"Plancha de abdomen",pre:["2×45 seg",""],hl:["torso"],
    SIN PRESS DE HOMBROS por ahora: los dos press de pecho ya cargan bien el deltoides
    de adelante. Entra en el mes 2, cuando haya que subir volumen. */
 
-const PIERNAS_1=[["jumpsquat","3×4","sin peso"],["goblet","3×8","12 kg"],["rumanobarra","3×8","10 kg por lado"],["zancadas","3×10 por pierna","6 kg c/u"],["gemelos","3×15","10 kg c/u"],["elevaciones","2×12",""]];
+/* LA SENTADILLA CON SALTO SALIÓ, y es un error mío que corrijo acá.
+   La puse primera el lunes aplicando un principio correcto —la potencia se entrena
+   con la pierna fresca— a alguien a quien no le correspondía todavía. Los saltos
+   son lo que más carga excéntrica tiene de todo el plan, y la fase excéntrica es la
+   que rompe fibra: la primera exposición es siempre la peor, porque todavía no
+   existe el efecto protector de haberlo hecho antes. Lucas los hizo en su primera
+   sesión de pierna después de un mes parado y sin calentar: se cargó tanto que no
+   pudo terminar el día (hizo 3 ejercicios de 6 el 7/12/2026).
+   La literatura es clara en que primero va la base de fuerza y después la
+   pliometría, con progresión gradual. Vuelve alrededor de la semana 6-8, cuando
+   tenga 4 o 5 sesiones de pierna completas encima.
+
+   Las zancadas CAMINANDO pasan a ESTÁTICAS por el mismo motivo: mismo patrón y
+   mismo músculo, pero sin la fase de frenar el cuerpo en movimiento, que es la que
+   deja agujetas. Las caminando vuelven junto con los saltos. */
+const PIERNAS_1=[["goblet","3×8","12 kg"],["rumanobarra","3×8","10 kg por lado"],["zancadaestatica","3×10 por pierna","6 kg c/u"],["gemelos","3×15","10 kg c/u"],["elevaciones","2×12",""]];
 /* Segundo ejercicio de tríceps. Al recortar de 5 días a 4, los brazos se habían
    llevado casi todo el recorte: quedaron 3 series directas de bíceps y 5 de
    tríceps en toda la semana, cuando Lucas había pedido explícitamente que fueran
@@ -820,7 +835,7 @@ const PECHO=[["banca","3×8","12,5 kg por lado"],["inclinado","3×8","10 kg c/u"
 const PIERNAS_2=[["stepup","3×6 por pierna","8 kg c/u"],["sentadillamanc","3×10","12 kg c/u"],["rumano1","3×8 por pierna","10 kg"],["gemelo1","3×15","10 kg"],["plancha","2×45 seg",""]];
 /* Segundo ejercicio de bíceps, por el mismo motivo que el tríceps del martes:
    con un solo ejercicio quedaban 3 series directas en toda la semana. */
-const ESPALDA=[["jalon","3×10","placa 6"],["remo","3×10","placa 9"],["remo1","3×10 por brazo","12 kg"],["facepull","3×15","placa 2"],["laterales","2×12","5 kg c/u"],["martillo","3×10","7 kg c/u"],["curlpolea","3×12","placa 3"]];
+const ESPALDA=[["jalon","3×10","placa 6"],["remo","3×10","placa 9"],["remo1","3×10 por brazo","12 kg"],["facepull","3×15","placa 2"],["laterales","2×12","5 kg c/u"],["martillo","3×10","7 kg c/u"],["curlinc","3×10","7 kg c/u"]];
 /* CALENTAMIENTO (campo warm de cada día). Lucas no calentó un lunes, se cargó en
    la primera serie y no pudo entrenar. Cada día tiene el suyo, de unos 10 minutos,
    siguiendo la estructura RAMP: subir la temperatura, mover las articulaciones que
@@ -833,7 +848,7 @@ const DAYS=[
 /* Nada de cinta en ningún día: Lucas camina 10.000 pasos todos los días y algunos
    más. Eso ya es el cardio de la semana y sumarle cinta solo le come tiempo y
    recuperación. Las notas lo dicen para que no quede la duda de si falta algo. */
- {id:"lun",dow:1,short:"Lun",tag:"Piernas",name:"Lunes",focus:"Piernas: fuerza y potencia",note:"La sentadilla con salto va primera y con la pierna descansada: es la que te sirve en la cancha. Poco peso, rápido, y descansá bien entre series. Si llegás cansado del salto al resto del día, hiciste de más.",warm:["2 minutos caminando rápido o subiendo y bajando del escalón, sin peso","Círculos de cadera: 10 para cada lado","Balanceos de pierna adelante y atrás: 10 por pierna, agarrado de algo","Sentadilla profunda: bajás y aguantás 20 segundos abajo, 3 veces","Sentadilla goblet SIN peso: 10 repeticiones","Sentadilla goblet con la mitad del peso: 8 repeticiones"],list:PIERNAS_1},
+ {id:"lun",dow:1,short:"Lun",tag:"Piernas",name:"Lunes",focus:"Piernas: fuerza y potencia",note:"La sentadilla con salto va primera y con la pierna descansada: es la que te sirve en la cancha. Poco peso, rápido, y descansá bien entre series. Si llegás cansado del salto al resto del día, hiciste de más.",warm:["2 minutos caminando rápido o subiendo y bajando del escalón, sin peso","Círculos de cadera: 10 para cada lado","Balanceos de pierna adelante y atrás: 10 por pierna, agarrado de algo","Sentadilla profunda: bajás y aguantás 20 segundos abajo, 3 veces","Sentadilla goblet SIN peso: 10 repeticiones","Sentadilla goblet con la mitad del peso: 8 repeticiones","Recién ahora arrancás la primera serie"],list:PIERNAS_1},
  {id:"mar",dow:2,short:"Mar",tag:"Pecho",name:"Martes",focus:"Pecho, hombro y tríceps",note:"El tríceps va con el pecho porque ya viene trabajando en cada press: lo cansás y lo descansás con su grupo. Las laterales son livianas a propósito: el hombro de al costado es lo que más te cambia cómo se ve el cuerpo.",warm:["2 minutos caminando rápido","Círculos de brazos: 10 para adelante y 10 para atrás","Abrir y cerrar los brazos cruzándolos en el pecho: 15","Girar el tronco de pie, con los brazos sueltos: 10 por lado","Face pull en polea bien liviano (placa 1): 15 — despierta el hombro de atrás antes de empujar","Press banca SOLO con la barra: 12 repeticiones","Press banca con la mitad del peso: 8 repeticiones"],list:PECHO},
  {id:"jue",dow:4,short:"Jue",tag:"Piernas",name:"Jueves",focus:"Piernas: una pierna y parte de atrás",note:"Día de una sola pierna, que es como se juega: apoyás, girás y pateás con una. El rumano a una pierna es lo que te protege los isquios esprintando. Si te cuesta el equilibrio, apoyá dos dedos en la pared y listo.",warm:["2 minutos caminando rápido","Balanceos de pierna adelante y atrás: 10 por pierna","Balanceos de pierna de costado: 10 por pierna","Zancada profunda girando el tronco hacia la pierna de adelante: 6 por lado","Pararte en una sola pierna, 30 segundos cada una","Subida al banco SIN peso: 6 por pierna"],list:PIERNAS_2},
  {id:"vie",dow:5,short:"Vie",tag:"Espalda",name:"Viernes",focus:"Espalda, hombro y bíceps",note:"El bíceps va con la espalda porque ya tira en cada jalón y cada remo. En el jalón y el remo llevá el codo atrás y apretá la espalda al final: si tirás solo con el brazo, trabaja el bíceps en vez de la espalda.",warm:["2 minutos caminando rápido","Colgarte de la barra del jalón 20 segundos, o estirar el dorsal agarrado de algo firme","Círculos de brazos: 10 para adelante y 10 para atrás","Juntar los omóplatos atrás apretando 2 segundos: 15","Girar el tronco de pie: 10 por lado","Jalón al pecho con placa 2: 12 repeticiones"],list:ESPALDA}
@@ -871,7 +886,9 @@ const ALT={
   cruce:[["aperturas","Con mancuernas, sin polea"],["pressplano","Si querés algo más pesado"]],
   arnold:[["hombro","Más simple, más peso"],["laterales","Más liviano, solo el costado"]],
   latpolea:[["laterales","Con mancuernas, sin polea"],["arnold","Press con rotación, más peso"]],
-  cuerda:[["pushdown","Barra recta, misma polea"],["frances","Con mancuernas, sin polea"]],
+  /* Con tres ejercicios de tríceps el mismo martes, pushdown y francés caen en la
+     sesión y quedan filtrados. El de por detrás de la cabeza es la salida. */
+  cuerda:[["pushdown","Barra recta, misma polea"],["frances","Con mancuernas, sin polea"],["overhead","Por detrás de la cabeza, estira más"]],
   frances:[["overhead","En polea, más cómodo para el codo"],["cuerda","Misma zona, en polea"]],
   remo1:[["remo","En polea, los dos brazos"],["jalon","Si preferís jalón"],["pullover","De pie, en polea alta"]],
   jalon1:[["jalon","Los dos brazos juntos"],["remo1","Con mancuerna, sin polea"]],
@@ -1584,7 +1601,7 @@ ${groups.map(([t,l])=>`<h2>${t}</h2>${l.map(exHTML).join("")}`).join("")}
    cambio todavía no bajó.
    ATENCIÓN: este número y el VERSION de sw.js van juntos. Si tocás
    index.html hay que subir los dos. */
-const APP_VER="18", APP_FECHA="11 dic 2026";
+const APP_VER="19", APP_FECHA="11 dic 2026";
 
 /* ---------- aviso de versión nueva ----------
    El 30/11 Lucas abrió la app en el celular y seguía viendo la versión vieja.
