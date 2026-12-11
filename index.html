@@ -395,6 +395,35 @@ nav button.hecho::after{animation:pop .4s ease}
 
 </div>
 <script>
+/* ---------- red de seguridad de arranque ----------
+   El 11/12/2026 a Lucas la app no le abrió en el celular: se quedaba cargando
+   para siempre, sin decir nada. Si algo revienta ANTES de que termine de
+   arrancar, el único texto en pantalla es "Cargando tu registro…" y no hay
+   forma de saber qué pasó ni de contármelo.
+   Esto convierte ese cuelgue en un mensaje que se puede leer y copiar. Va
+   arriba de todo a propósito: tiene que registrarse antes que nada más, porque
+   lo que queremos atrapar es justamente lo que pasa después. */
+function mostrarFalla(msg, linea) {
+  const d = document.getElementById("day");
+  if (!d || d.dataset.falla) return;
+  d.dataset.falla = "1";
+  const s = document.getElementById("sync");
+  if (s) { s.textContent = "La app no arrancó bien"; s.className = "sync off"; }
+  d.innerHTML = '<section class="panel"><h3>La app no pudo arrancar</h3>'
+    + '<p class="muted">No es tu teléfono ni tus datos: tus entrenamientos siguen guardados. '
+    + 'Copiá este texto y pasámelo, con eso lo arreglo:</p>'
+    + '<p style="user-select:all;-webkit-user-select:all;word-break:break-word;font-size:.86rem;'
+    + 'background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px">'
+    + String(msg || "error desconocido").slice(0, 300) + (linea ? (" — línea " + linea) : "")
+    + '</p><button class="btn" type="button" onclick="location.reload()">Reintentar</button></section>';
+}
+addEventListener("error", (e) => mostrarFalla(e && e.message, e && e.lineno));
+addEventListener("unhandledrejection", (e) => {
+  const r = e && e.reason;
+  mostrarFalla(r && (r.message || r));
+});
+</script>
+<script>
 const EQ = {
   bench:(x1,x2,y)=>`<rect x="${x1}" y="${y}" width="${x2-x1}" height="7" rx="2" fill="var(--equip)"/><line x1="${x1+6}" y1="${y+7}" x2="${x1+6}" y2="150" stroke="var(--equip)" stroke-width="4"/><line x1="${x2-6}" y1="${y+7}" x2="${x2-6}" y2="150" stroke="var(--equip)" stroke-width="4"/>`,
   back:(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--equip)" stroke-width="7" stroke-linecap="round"/>`,
@@ -1601,7 +1630,7 @@ ${groups.map(([t,l])=>`<h2>${t}</h2>${l.map(exHTML).join("")}`).join("")}
    cambio todavía no bajó.
    ATENCIÓN: este número y el VERSION de sw.js van juntos. Si tocás
    index.html hay que subir los dos. */
-const APP_VER="19", APP_FECHA="11 dic 2026";
+const APP_VER="20", APP_FECHA="11 dic 2026";
 
 /* ---------- aviso de versión nueva ----------
    El 30/11 Lucas abrió la app en el celular y seguía viendo la versión vieja.

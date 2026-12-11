@@ -1,7 +1,7 @@
 /* Service worker de Mi gym.
    Objetivo: que la app abra en el gimnasio sin señal, siempre.
    Subí el número de VERSION cada vez que cambies index.html. */
-const VERSION = "mi-gym-v19";
+const VERSION = "mi-gym-v20";
 
 const SHELL = [
   ".",
@@ -73,8 +73,23 @@ self.addEventListener("fetch", (e) => {
       (async () => {
         try {
           const res = await withTimeout(fetch(req), 2500);
-          // una respuesta con error no reemplaza la copia buena que ya tengo
-          if (res.ok) (await caches.open(VERSION)).put("index.html", res.clone());
+          /* Una respuesta con error no reemplaza la copia buena que ya tengo.
+             Y tampoco la reemplaza una descarga CORTADA: si la señal se corta a
+             la mitad, la respuesta igual llega con estado 200 y antes se guardaba
+             así, truncada. Un index.html cortado deja el <script> sin cerrar, no
+             se ejecuta nada, y la app queda para siempre en "Cargando tu
+             registro…" — que es exactamente lo que le pasó a Lucas el 11/12/2026.
+             Antes de guardar compruebo que el archivo termine donde tiene que
+             terminar. Si no, devuelvo lo descargado pero no piso la copia buena. */
+          if (res.ok) {
+            const txt = await res.clone().text();
+            if (/<\/html>\s*$/i.test(txt)) {
+              (await caches.open(VERSION)).put(
+                "index.html",
+                new Response(txt, { headers: { "Content-Type": "text/html;charset=utf-8" } }),
+              );
+            }
+          }
           return res;
         } catch (err) {
           return (
