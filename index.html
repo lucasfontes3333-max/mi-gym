@@ -1120,6 +1120,15 @@ const TIPS=["Proteína: apuntá a 140–160 g por día, repartida en todas las c
 function tips(ws,wkStr,body,bDates){
   const out=[];
   const n7=ws.filter(w=>w.date>=wkStr).length;
+  /* En iPhone, la app agregada a la pantalla de inicio y la misma dirección
+     abierta en Safari guardan los datos POR SEPARADO, aunque sean la misma app.
+     Entrar por Safari muestra el registro vacío aunque el del ícono esté lleno.
+     A Lucas le pasó el 11/12/2026 y creyó que había perdido todo. Si el registro
+     está vacío y NO estamos en la app instalada, lo aclaro antes de que se asuste.
+     navigator.standalone es la forma de saberlo en iOS; en el resto de los
+     navegadores no existe y el aviso no aparece. */
+  if(!ws.length&&navigator.standalone===false)
+    out.push({c:"down",t:"Estás viendo esto en Safari, no en la app de la pantalla de inicio. Las dos guardan los datos por separado: si anotaste entrenamientos, están en la del ícono."});
   if(!ws.length)out.push({c:"",t:"Todavía no hay entrenamientos registrados. Empezá anotando tu próxima sesión."});
   else if(n7>=5)out.push({c:"up",t:`${n7} entrenamientos en los últimos 7 días: semana completa.`});
   else out.push({c:n7<3?"hold":"",t:`${n7} de 5 entrenamientos en los últimos 7 días.`});
@@ -1630,7 +1639,7 @@ ${groups.map(([t,l])=>`<h2>${t}</h2>${l.map(exHTML).join("")}`).join("")}
    cambio todavía no bajó.
    ATENCIÓN: este número y el VERSION de sw.js van juntos. Si tocás
    index.html hay que subir los dos. */
-const APP_VER="20", APP_FECHA="11 dic 2026";
+const APP_VER="21", APP_FECHA="11 dic 2026";
 
 /* ---------- aviso de versión nueva ----------
    El 30/11 Lucas abrió la app en el celular y seguía viendo la versión vieja.
