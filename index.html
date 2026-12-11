@@ -263,6 +263,11 @@ th{font-weight:700;color:var(--muted)}
 /* Qué versión tenés puesta. Sirve para confirmar de un vistazo que un
    cambio recién subido te llegó de verdad al teléfono. */
 /* Borrar no se puede deshacer: va plegado, en rojo y lejos de los otros botones. */
+.pegar{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.pegar summary{cursor:pointer;font-size:.86rem;font-weight:700;color:var(--celeste);min-height:40px;display:flex;align-items:center}
+.pegar p{margin:6px 0 8px}
+.pegar textarea{width:100%;font:inherit;font-size:16px;padding:10px;margin-bottom:10px;
+  border:1px solid var(--line);border-radius:var(--r1);background:var(--surface2);color:var(--ink);resize:vertical}
 .borrar{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .borrar summary{cursor:pointer;font-size:.86rem;font-weight:700;color:var(--warn);min-height:40px;display:flex;align-items:center}
 .borrar p{margin:6px 0 10px}
@@ -1499,6 +1504,15 @@ function showProgress(){
     <div class="dl"><button class="btn" id="bkexp" type="button">Bajar respaldo</button><button class="btn ghost" id="bkimp" type="button">Restaurar respaldo</button></div>
     <input type="file" id="bkfile" accept=".json,application/json" hidden>
     <div class="msg" id="bkmsg"></div>
+    <!-- Elegir un archivo .json en iOS es un calvario: hay que mandárselo por mail,
+         guardarlo en Archivos y después encontrarlo. Pegar el texto es mucho más
+         rápido desde el celular, y el respaldo es texto. Mismo motor que el de
+         archivo: restaurar nunca pisa lo que ya está. -->
+    <details class="pegar"><summary>Pegar un respaldo en vez de buscar el archivo</summary>
+      <p class="muted">Copiá el contenido del respaldo y pegalo acá. Sirve igual que elegir el archivo, y desde el celular es bastante más fácil.</p>
+      <textarea id="bkpeg" rows="4" placeholder="Pegá acá el texto del respaldo"></textarea>
+      <button class="btn ghost" id="bkpegbtn" type="button">Restaurar lo pegado</button>
+    </details>
     <!-- Borrar es lo único de la app que no se puede deshacer, así que va
          separado del resto, en rojo, al final del panel y con dos confirmaciones. -->
     <details class="borrar"><summary>Empezar de cero</summary>
@@ -1540,6 +1554,17 @@ function showProgress(){
       LS.set("ultimo-backup",todayStr());updSync();
     });
     dayEl.querySelector("#bkimp").addEventListener("click",()=>{m.textContent="";file.click()});
+    dayEl.querySelector("#bkpegbtn").addEventListener("click",()=>{
+      const caja=dayEl.querySelector("#bkpeg"),txt=(caja.value||"").trim();
+      if(!txt){m.textContent="Pegá primero el texto del respaldo.";return}
+      try{
+        const r=restoreBackup(txt);
+        caja.value="";
+        showProgress();
+        const m2=dayEl.querySelector("#bkmsg");
+        if(m2)m2.textContent=`Listo: ${r.nuevos} entrenamiento${r.nuevos===1?"":"s"} recuperado${r.nuevos===1?"":"s"}, ${r.existentes} que ya tenías quedaron como estaban.`;
+      }catch(e){m.textContent="Eso no parece un respaldo de Mi gym: "+(e&&e.message||e)}
+    });
     /* Dos confirmaciones y no una: la primera se puede tocar sin leer, la segunda
        dice cuántos entrenamientos se van a perder, que es el dato que hace parar. */
     dayEl.querySelector("#bkdel").addEventListener("click",()=>{
@@ -1639,7 +1664,7 @@ ${groups.map(([t,l])=>`<h2>${t}</h2>${l.map(exHTML).join("")}`).join("")}
    cambio todavía no bajó.
    ATENCIÓN: este número y el VERSION de sw.js van juntos. Si tocás
    index.html hay que subir los dos. */
-const APP_VER="21", APP_FECHA="11 dic 2026";
+const APP_VER="22", APP_FECHA="11 dic 2026";
 
 /* ---------- aviso de versión nueva ----------
    El 30/11 Lucas abrió la app en el celular y seguía viendo la versión vieja.
