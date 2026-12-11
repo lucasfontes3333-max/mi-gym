@@ -115,6 +115,18 @@ header h1{flex:0 0 auto;white-space:nowrap;font-size:1.15rem;font-weight:800;mar
 .note p{margin:0;padding:10px 12px;font-size:.88rem;color:var(--muted)}
 .note p.alert{color:var(--warn)}
 
+/* El calentamiento va arriba de todo y se ve distinto de la nota del día: es
+   lo único que Lucas tiene que hacer ANTES de empezar, y saltearlo le costó un
+   entrenamiento entero. Por eso lleva el borde celeste y no el gris de la nota. */
+.warm{margin-top:8px;border:1px solid #27485F;border-left:3px solid var(--celeste);
+  border-radius:var(--r1);background:var(--surface);overflow:hidden;text-align:left}
+.warm summary{cursor:pointer;padding:10px 12px;font-size:.86rem;font-weight:700;color:var(--celeste);
+  min-height:44px;display:flex;align-items:center}
+.warm[open] summary{border-bottom:1px solid var(--line)}
+.warm ol{margin:0;padding:10px 12px 12px 30px}
+.warm li{margin:7px 0;font-size:.88rem;color:var(--ink);line-height:1.35}
+.warm li::marker{color:var(--celeste);font-weight:700}
+
 /* ---------- tarjeta de ejercicio ---------- */
 .list{display:flex;flex-direction:column;gap:12px}
 .ex{
@@ -265,6 +277,14 @@ th{font-weight:700;color:var(--muted)}
 #nueva button{flex:0 0 auto;font:inherit;font-weight:800;font-size:.9rem;min-height:40px;padding:0 14px;
   border:0;border-radius:var(--r1);background:#06131F;color:var(--celeste);cursor:pointer}
 #nueva button:disabled{opacity:.6}
+/* El "por qué" del plan: se lee una vez y después estorba, así que va plegado. */
+.ciencia{border-top:1px solid var(--line)}
+.ciencia:first-of-type{border-top:0}
+.ciencia summary{cursor:pointer;padding:11px 2px;font-size:.9rem;font-weight:600;color:var(--ink);
+  min-height:46px;display:flex;align-items:center}
+.ciencia[open] summary{color:var(--celeste)}
+.ciencia p{margin:0 0 10px;font-size:.89rem;color:var(--muted);line-height:1.45}
+.ciencia p b{color:var(--ink)}
 .ver{margin:22px 0 0;text-align:center;font-size:.74rem;color:var(--muted);opacity:.8}
 
 /* ---------- barra de días, abajo ---------- */
@@ -801,14 +821,22 @@ const PIERNAS_2=[["stepup","3×6 por pierna","8 kg c/u"],["sentadillamanc","3×1
 /* Segundo ejercicio de bíceps, por el mismo motivo que el tríceps del martes:
    con un solo ejercicio quedaban 3 series directas en toda la semana. */
 const ESPALDA=[["jalon","3×10","placa 6"],["remo","3×10","placa 9"],["remo1","3×10 por brazo","12 kg"],["facepull","3×15","placa 2"],["laterales","2×12","5 kg c/u"],["martillo","3×10","7 kg c/u"],["curlpolea","3×12","placa 3"]];
+/* CALENTAMIENTO (campo warm de cada día). Lucas no calentó un lunes, se cargó en
+   la primera serie y no pudo entrenar. Cada día tiene el suyo, de unos 10 minutos,
+   siguiendo la estructura RAMP: subir la temperatura, mover las articulaciones que
+   ese día trabaja, y terminar con SERIES LIVIANAS DEL PRIMER EJERCICIO.
+   Esa última parte es la clave y es la que todo el mundo saltea: entrar a la
+   primera serie pesada sin haber hecho antes el mismo movimiento liviano es
+   exactamente lo que le pasó. Todo se hace con lo que hay en su gimnasio y sin
+   equipamiento extra. */
 const DAYS=[
 /* Nada de cinta en ningún día: Lucas camina 10.000 pasos todos los días y algunos
    más. Eso ya es el cardio de la semana y sumarle cinta solo le come tiempo y
    recuperación. Las notas lo dicen para que no quede la duda de si falta algo. */
- {id:"lun",dow:1,short:"Lun",tag:"Piernas",name:"Lunes",focus:"Piernas: fuerza y potencia",note:"La sentadilla con salto va primera y con la pierna descansada: es la que te sirve en la cancha. Poco peso, rápido, y descansá bien entre series. Si llegás cansado del salto al resto del día, hiciste de más.",list:PIERNAS_1},
- {id:"mar",dow:2,short:"Mar",tag:"Pecho",name:"Martes",focus:"Pecho, hombro y tríceps",note:"El tríceps va con el pecho porque ya viene trabajando en cada press: lo cansás y lo descansás con su grupo. Las laterales son livianas a propósito: el hombro de al costado es lo que más te cambia cómo se ve el cuerpo.",list:PECHO},
- {id:"jue",dow:4,short:"Jue",tag:"Piernas",name:"Jueves",focus:"Piernas: una pierna y parte de atrás",note:"Día de una sola pierna, que es como se juega: apoyás, girás y pateás con una. El rumano a una pierna es lo que te protege los isquios esprintando. Si te cuesta el equilibrio, apoyá dos dedos en la pared y listo.",list:PIERNAS_2},
- {id:"vie",dow:5,short:"Vie",tag:"Espalda",name:"Viernes",focus:"Espalda, hombro y bíceps",note:"El bíceps va con la espalda porque ya tira en cada jalón y cada remo. En el jalón y el remo llevá el codo atrás y apretá la espalda al final: si tirás solo con el brazo, trabaja el bíceps en vez de la espalda.",list:ESPALDA}
+ {id:"lun",dow:1,short:"Lun",tag:"Piernas",name:"Lunes",focus:"Piernas: fuerza y potencia",note:"La sentadilla con salto va primera y con la pierna descansada: es la que te sirve en la cancha. Poco peso, rápido, y descansá bien entre series. Si llegás cansado del salto al resto del día, hiciste de más.",warm:["2 minutos caminando rápido o subiendo y bajando del escalón, sin peso","Círculos de cadera: 10 para cada lado","Balanceos de pierna adelante y atrás: 10 por pierna, agarrado de algo","Sentadilla profunda: bajás y aguantás 20 segundos abajo, 3 veces","Sentadilla goblet SIN peso: 10 repeticiones","Sentadilla goblet con la mitad del peso: 8 repeticiones"],list:PIERNAS_1},
+ {id:"mar",dow:2,short:"Mar",tag:"Pecho",name:"Martes",focus:"Pecho, hombro y tríceps",note:"El tríceps va con el pecho porque ya viene trabajando en cada press: lo cansás y lo descansás con su grupo. Las laterales son livianas a propósito: el hombro de al costado es lo que más te cambia cómo se ve el cuerpo.",warm:["2 minutos caminando rápido","Círculos de brazos: 10 para adelante y 10 para atrás","Abrir y cerrar los brazos cruzándolos en el pecho: 15","Girar el tronco de pie, con los brazos sueltos: 10 por lado","Face pull en polea bien liviano (placa 1): 15 — despierta el hombro de atrás antes de empujar","Press banca SOLO con la barra: 12 repeticiones","Press banca con la mitad del peso: 8 repeticiones"],list:PECHO},
+ {id:"jue",dow:4,short:"Jue",tag:"Piernas",name:"Jueves",focus:"Piernas: una pierna y parte de atrás",note:"Día de una sola pierna, que es como se juega: apoyás, girás y pateás con una. El rumano a una pierna es lo que te protege los isquios esprintando. Si te cuesta el equilibrio, apoyá dos dedos en la pared y listo.",warm:["2 minutos caminando rápido","Balanceos de pierna adelante y atrás: 10 por pierna","Balanceos de pierna de costado: 10 por pierna","Zancada profunda girando el tronco hacia la pierna de adelante: 6 por lado","Pararte en una sola pierna, 30 segundos cada una","Subida al banco SIN peso: 6 por pierna"],list:PIERNAS_2},
+ {id:"vie",dow:5,short:"Vie",tag:"Espalda",name:"Viernes",focus:"Espalda, hombro y bíceps",note:"El bíceps va con la espalda porque ya tira en cada jalón y cada remo. En el jalón y el remo llevá el codo atrás y apretá la espalda al final: si tirás solo con el brazo, trabaja el bíceps en vez de la espalda.",warm:["2 minutos caminando rápido","Colgarte de la barra del jalón 20 segundos, o estirar el dorsal agarrado de algo firme","Círculos de brazos: 10 para adelante y 10 para atrás","Juntar los omóplatos atrás apretando 2 segundos: 15","Girar el tronco de pie: 10 por lado","Jalón al pecho con placa 2: 12 repeticiones"],list:ESPALDA}
 ];
 
 /* Alternativas: si la máquina está ocupada, con qué lo reemplazás.
@@ -1122,6 +1150,7 @@ function showDay(id){
     <input type="date" id="fecha" value="${CUR_DATE}" aria-label="Fecha del entrenamiento">
     <div class="dhbar"><div class="progress"><span id="bar"></span></div><span class="count" id="count">0/${d.list.length}</span></div>
     <details class="note"><summary>Cómo encarar el día</summary><p class="${d.alert?"alert":""}">${d.note}</p></details>
+    <details class="warm"><summary>Calentamiento · 10 min · hacelo antes de la primera serie</summary><ol>${(d.warm||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>
   </div><div class="list"></div>`;
   dayEl.querySelector("#fecha").addEventListener("change",e=>{if(e.target.value){CUR_DATE=e.target.value;showDay(id)}});
   const list=dayEl.querySelector(".list");cards=[];
@@ -1382,6 +1411,34 @@ function showProgress(){
   <section class="panel"><h3>Evolución por ejercicio</h3>
     <select id="exsel">${exerciseKeys().map(k=>`<option value="${k}" ${k===PROG_EX?"selected":""}>${EX[k].name}</option>`).join("")}</select>
     <div id="exout"></div></section>
+
+  <section class="panel"><h3>Por qué este plan</h3>
+    <details class="ciencia"><summary>La recomposición: ganar músculo y perder grasa a la vez</summary>
+      <p>Mucha gente dice que es imposible. No lo es, pero funciona mucho mejor en tres casos puntuales, y vos entrás en los tres: <b>recién arrancás o volvés después de parar</b>, <b>tenés grasa para perder</b>, y <b>venís de no entrenar con pesas en serio</b>. A alguien flaco y muy entrenado le cuesta años; a vos te va a pasar en meses.</p>
+      <p>Lo que lo hace funcionar son dos cosas a la vez: entrenamiento de fuerza que le dé al cuerpo un motivo para construir músculo, y suficiente proteína para tener con qué. Sin lo segundo, el déficit se come el músculo junto con la grasa.</p>
+    </details>
+    <details class="ciencia"><summary>Por qué la panza y los costados son lo último que se va</summary>
+      <p>No se puede elegir de dónde sale la grasa. No existe el ejercicio que la saque de un lugar: los abdominales fortalecen el músculo de abajo, no queman lo de arriba. Eso está probado y no hay vuelta.</p>
+      <p>La grasa del abdomen responde más lento que la de los brazos o las piernas, así que es normal que veas cambios en la cara, los hombros y las piernas antes que en la panza. <b>No significa que no esté funcionando</b>: significa que esa zona se vacía al final. Es la razón por la que medís la cintura y no solo mirás el espejo.</p>
+    </details>
+    <details class="ciencia"><summary>Por qué pesas y no cinta</summary>
+      <p>Si solo hacés cardio en déficit, bajás de peso pero bajás músculo con la grasa, y terminás siendo una versión más chica del mismo cuerpo. El músculo es lo que cambia la forma: es lo que te da hombros, espalda y brazos, y es lo que hace que la misma cintura se vea distinta.</p>
+      <p>Además el músculo gasta energía todo el día, incluso sin moverte. Por eso las piernas entran dos veces por semana aunque tu prioridad sea el torso: es la masa muscular más grande que tenés.</p>
+    </details>
+    <details class="ciencia"><summary>Por qué subir de peso de a poco, y no al máximo siempre</summary>
+      <p>El músculo crece cuando le exigís un poco más que la vez anterior. "Un poco más" es la parte importante: más peso, más repeticiones o mejor técnica, pero medido. Entrenar siempre al límite no acelera nada — te deja dolorido, te hace fallar series y te lleva a abandonar.</p>
+      <p>Por eso la app te dice cuándo subir y cuándo bajar en vez de que lo decidas por sensación. La sensación miente, sobre todo los días que dormiste mal.</p>
+    </details>
+    <details class="ciencia"><summary>Por qué calentás 10 minutos</summary>
+      <p>El protocolo que se usa en deportes de equipo tiene cuatro partes: subir la temperatura, activar los músculos, mover las articulaciones y terminar con el movimiento del día en liviano. En jugadores amateur de fútbol se midió que mejora el salto y la velocidad en esa misma sesión.</p>
+      <p>La parte que casi todos saltean es la última: <b>hacer el primer ejercicio liviano antes de hacerlo pesado</b>. Entrar directo a la serie pesada con el músculo frío es exactamente lo que hace que te cargues en la primera serie.</p>
+    </details>
+    <details class="ciencia"><summary>Qué dice la evidencia y qué no</summary>
+      <p>Lo sólido: entrenar fuerza con suficiente proteína y un déficit chico hace perder grasa conservando músculo en gente con sobrepeso o que vuelve de parar. Eso se repite en estudio tras estudio.</p>
+      <p>Lo más flojo: cuánta proteína es exactamente la ideal (los números que se manejan van de 1,6 a 2,5 g por kilo), y qué pasa específicamente con la grasa del abdomen, donde hay menos estudios y más chicos. Por eso tu objetivo de 140 a 160 g está en el medio del rango y no en el extremo: ahí la evidencia es más firme.</p>
+      <p class="muted">Nada de esto reemplaza a un médico ni a un nutricionista. Si algo te duele de verdad o tenés alguna condición, consultá.</p>
+    </details>
+  </section>
   <section class="panel"><h3>Respaldo</h3>
     <p class="muted" style="margin:0 0 8px">Tu registro vive en este teléfono. Bajá un respaldo cada tanto y guardalo en Archivos o iCloud: con ese archivo recuperás todo en otro celular.${(()=>{const d=daysSinceBackup();return d===null?"":` Último: hace ${d===0?"menos de un día":d+" día"+(d>1?"s":"")}.`})()}</p>
     <div class="dl"><button class="btn" id="bkexp" type="button">Bajar respaldo</button><button class="btn ghost" id="bkimp" type="button">Restaurar respaldo</button></div>
@@ -1527,7 +1584,7 @@ ${groups.map(([t,l])=>`<h2>${t}</h2>${l.map(exHTML).join("")}`).join("")}
    cambio todavía no bajó.
    ATENCIÓN: este número y el VERSION de sw.js van juntos. Si tocás
    index.html hay que subir los dos. */
-const APP_VER="17", APP_FECHA="10 dic 2026";
+const APP_VER="18", APP_FECHA="11 dic 2026";
 
 /* ---------- aviso de versión nueva ----------
    El 30/11 Lucas abrió la app en el celular y seguía viendo la versión vieja.
